@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+  <title>Organisation pro / perso</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='13' height='22' rx='3' fill='%232f6fdb'/%3E%3Crect x='17' y='12' width='13' height='16' rx='3' fill='%23e0731f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- ===== En-tête : onglets et sauvegarde ===== -->
+  <header class="topbar">
+    <h1 class="brand">Pro <span class="amp">/</span> Perso</h1>
+    <nav class="tabs" aria-label="Vues">
+      <a href="#todo" class="tab" data-view="todo">To-do</a>
+      <a href="#bord" class="tab" data-view="bord">Tableau de bord</a>
+    </nav>
+    <div class="io">
+      <button type="button" class="btn ghost" id="btn-export" title="Télécharger une sauvegarde JSON">Exporter</button>
+      <button type="button" class="btn ghost" id="btn-import" title="Charger une sauvegarde JSON">Importer</button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Vue To-do ===== -->
+    <section id="view-todo" class="view" hidden>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Affichage">
+          <button type="button" data-todo-mode="day">Jour</button>
+          <button type="button" data-todo-mode="week">Semaine</button>
+        </div>
+        <div class="nav">
+          <button type="button" class="btn icon" id="todo-prev" aria-label="Précédent">‹</button>
+          <button type="button" class="btn" id="todo-today">Aujourd'hui</button>
+          <button type="button" class="btn icon" id="todo-next" aria-label="Suivant">›</button>
+        </div>
+        <h2 class="period-label" id="todo-label"></h2>
+        <div class="seg" role="group" aria-label="Filtre">
+          <button type="button" data-filter="all">Tout</button>
+          <button type="button" data-filter="pro" class="f-pro">Pro</button>
+          <button type="button" data-filter="perso" class="f-perso">Perso</button>
+        </div>
+      </div>
+      <div id="board" class="board"></div>
+    </section>
+
+    <!-- ===== Vue Tableau de bord ===== -->
+    <section id="view-bord" class="view" hidden>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Période">
+          <button type="button" data-dash-mode="week">Semaine</button>
+          <button type="button" data-dash-mode="month">Mois</button>
+        </div>
+        <div class="nav">
+          <button type="button" class="btn icon" id="dash-prev" aria-label="Précédent">‹</button>
+          <button type="button" class="btn" id="dash-today">Aujourd'hui</button>
+          <button type="button" class="btn icon" id="dash-next" aria-label="Suivant">›</button>
+        </div>
+        <h2 class="period-label" id="dash-label"></h2>
+      </div>
+
+      <div id="kpis" class="kpis"></div>
+
+      <div class="card-block">
+        <h3>Répartition pro / perso</h3>
+        <div id="split"></div>
+      </div>
+
+      <div class="card-block">
+        <h3 id="chart-title">Charge</h3>
+        <div class="legend">
+          <span><i class="sw pro pale"></i>Pro prévu</span>
+          <span><i class="sw pro"></i>Pro réalisé</span>
+          <span><i class="sw perso pale"></i>Perso prévu</span>
+          <span><i class="sw perso"></i>Perso réalisé</span>
+        </div>
+        <div id="chart" class="chart"></div>
+      </div>
+
+      <div class="card-block">
+        <h3>Détail</h3>
+        <div class="table-wrap"><table id="detail" class="detail"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Formulaire de tâche (création / modification) ===== -->
+  <dialog id="task-dialog">
+    <form id="task-form" method="dialog">
+      <h2 id="form-title">Nouvelle tâche</h2>
+      <p class="form-hint" id="form-hint" hidden></p>
+
+      <label class="field">
+        <span>Intitulé</span>
+        <input name="title" required maxlength="200" autocomplete="off">
+      </label>
+
+      <fieldset class="field cat-choice">
+        <legend>Catégorie</legend>
+        <label class="pill pro"><input type="radio" name="cat" value="pro" checked> Pro</label>
+        <label class="pill perso"><input type="radio" name="cat" value="perso"> Perso</label>
+      </fieldset>
+
+      <div class="row">
+        <label class="field">
+          <span>Date</span>
+          <input type="date" name="date">
+        </label>
+        <label class="field">
+          <span>Heure de début</span>
+          <input type="time" name="time" step="300">
+        </label>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="nodate"> Pas de jour précis (à caser dans la semaine)
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <span>Temps prévu</span>
+          <input name="planned" inputmode="text" placeholder="ex. 1h30, 45, 2h" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Temps passé</span>
+          <input name="spent" inputmode="text" placeholder="ex. 20" autocomplete="off">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Notes</span>
+        <textarea name="notes" rows="3"></textarea>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" name="done"> Terminée
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn danger" id="btn-delete">Supprimer</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="btn-cancel">Annuler</button>
+        <button type="submit" class="btn primary" id="btn-save">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Choix lors d'un import ===== -->
+  <dialog id="import-dialog">
+    <form method="dialog">
+      <h2>Importer une sauvegarde</h2>
+      <p id="import-summary"></p>
+      <p class="form-hint">« Fusionner » ajoute les tâches importées et remplace celles qui ont le même identifiant.
+        « Remplacer » efface d'abord toutes les données actuelles.</p>
+      <div class="form-actions">
+        <button value="cancel" class="btn">Annuler</button>
+        <span class="spacer"></span>
+        <button value="merge" class="btn">Fusionner</button>
+        <button value="replace" class="btn danger">Remplacer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
