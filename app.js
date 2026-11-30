@@ -127,6 +127,7 @@ function weekLabel(monday) {
 
 /** Minutes → « 45 min », « 2 h », « 1 h 05 ». */
 function fmtMin(min) {
+  if (min > 0 && min < 0.5) return '< 1 min'; // un court passage n'est pas affiché « 0 min »
   min = Math.round(min || 0);
   if (min < 60) return `${min} min`;
   const h = Math.floor(min / 60), m = min % 60;
@@ -312,8 +313,10 @@ function startTimer(id) {
 function stopTimer(id) {
   const task = getTask(id);
   if (!task || !task.timerStart) return;
+  const session = spentNow(task) - task.spent;
   const spent = Math.round(spentNow(task) * 100) / 100; // minutes, 2 décimales
   updateTask(id, { spent, timerStart: null });
+  toast(`⏱ ${fmtMin(session)} ajoutée(s) à « ${task.title} » · total ${fmtMin(spent)}`);
 }
 
 /** Si plusieurs chronos tournent (import), on ne garde que le plus récent. */
@@ -643,8 +646,10 @@ function openForm(id, defaults = {}, hint = '', schedule = false) {
   form.date.disabled = !data.date;
   form.time.value = data.time || '';
   form.planned.value = durInput(data.planned);
-  initialSpentText = durInput(data.spent);
+  // Temps passé affiché chrono en cours compris
+  initialSpentText = durInput(spentNow(data));
   form.spent.value = initialSpentText;
+  $('#spent-label').textContent = data.timerStart ? 'Temps passé (chrono en cours)' : 'Temps passé';
   form.notes.value = data.notes;
   form.done.checked = data.done;
 
@@ -688,8 +693,20 @@ function onFormSubmit(e) {
   if (editingId) {
     const old = getTask(editingId);
     // Temps passé : conservé tel quel (décimales du chrono) si le champ n'a pas été touché
-    fields.spent = spentText === initialSpentText ? old.spent : spent;
-    if (fields.done && old.timerStart) { stopTimer(editingId); fields.spent = getTask(editingId).spent; fields.timerStart = null; }
+    const edited = spentText !== initialSpentText;
+    if (!old.timerStart) {
+      fields.spent = edited ? spent : old.spent;
+    } else if (edited) {
+      // Saisie manuelle : elle remplace le total ; le chrono repart de maintenant s'il continue
+      fields.spent = spent;
+      fields.timerStart = fields.done ? null : Date.now();
+    } else if (fields.done) {
+      stopTimer(editingId); // « Terminée » arrête le chrono et enregistre le temps
+      fields.spent = getTask(editingId).spent;
+      fields.timerStart = null;
+    } else {
+      fields.spent = old.spent; // le chrono continue
+    }
     task = updateTask(editingId, fields);
   } else {
     fields.spent = spent;
