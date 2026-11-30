@@ -166,6 +166,22 @@
     </form>
   </dialog>
 
+  <!-- ===== Ajout à l'agenda (iPhone / iPad) =====
+       Safari iOS bloque les téléchargements déclenchés par le code :
+       on propose donc de vrais liens, touchés par l'utilisateur. -->
+  <dialog id="ics-dialog">
+    <form method="dialog">
+      <h2>Ajouter à l'agenda</h2>
+      <p class="ics-summary" id="ics-summary"></p>
+      <a class="btn primary big" id="ics-open">📅 Ajouter au Calendrier</a>
+      <a class="btn big" id="ics-alt">Rien ne s'est ouvert ? Essayer autrement</a>
+      <a class="btn ghost big" id="ics-download">Télécharger le fichier .ics</a>
+      <p class="form-hint">Safari affiche l'événement : touchez « Ajouter » et choisissez le calendrier.
+        Si le fichier arrive dans l'app Fichiers, touchez-le pour l'ajouter.</p>
+      <div class="form-actions"><span class="spacer"></span><button value="close" class="btn">Fermer</button></div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

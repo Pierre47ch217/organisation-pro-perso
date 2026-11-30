@@ -432,18 +432,36 @@ function clickLink(href, name, target) {
   a.remove();
 }
 
+let icsBlobUrl = null; // lien blob de la boîte iPhone, libéré à sa fermeture
+
 /**
  * Envoie la tâche vers l'agenda.
- * - iPhone / iPad : lien data:text/calendar ouvert dans l'onglet courant. Safari reconnaît
- *   le type « calendrier » et propose d'ajouter l'événement (un blob, lui, part souvent
- *   dans « Téléchargements » / l'app Fichiers).
- * - Ordinateur : téléchargement classique d'un fichier .ics (double-clic → Calendrier).
+ * - iPhone / iPad : Safari ignore les clics « simulés » sur un lien de téléchargement.
+ *   On ouvre donc une boîte avec de vrais liens que l'utilisateur touche lui-même :
+ *     1. data:text/calendar (sans attribut download) → Safari affiche l'aperçu Calendrier ;
+ *     2. blob text/calendar (sans download) → autre voie, selon la version d'iOS ;
+ *     3. téléchargement .ics classique (arrive dans Fichiers, d'où on peut l'ajouter).
+ * - Ordinateur : téléchargement direct du fichier .ics (double-clic → Calendrier).
  */
 function sendToCalendar(task) {
   const ics = buildICS(task);
   const name = fileName(task.title, 'ics');
   if (isIOS()) {
-    clickLink('data:text/calendar;charset=utf-8,' + encodeURIComponent(ics), name, '_self');
+    if (icsBlobUrl) URL.revokeObjectURL(icsBlobUrl);
+    icsBlobUrl = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const dataUrl = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    $('#ics-open').href = dataUrl;
+    $('#ics-alt').href = icsBlobUrl;
+    const download = $('#ics-download');
+    download.href = icsBlobUrl;
+    download.download = name;
+
+    const end = new Date(parseISO(task.date));
+    const [h, m] = task.time.split(':').map(Number);
+    end.setHours(h, m + (task.planned > 0 ? Math.round(task.planned) : DEFAULT_EVENT_MIN));
+    $('#ics-summary').textContent =
+      `[${CAT_LABEL[task.cat]}] ${task.title}\n${fmt(F_COL, task.date)} · ${task.time} – ${pad(end.getHours())}:${pad(end.getMinutes())}\nRappel 10 min avant`;
+    $('#ics-dialog').showModal();
   } else {
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     clickLink(url, name);

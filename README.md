@@ -81,7 +81,10 @@ git push origin main
 Une application statique ne peut pas écrire directement dans iCloud Calendrier. Elle génère donc un fichier `.ics` que l'appareil ouvre :
 
 - **Mac / PC** : le fichier est téléchargé ; ouvrez-le (double-clic) pour l'ajouter à Calendrier.
-- **iPhone / iPad (Safari)** : un fichier `.ics` téléchargé depuis un *blob* finit souvent dans « Téléchargements » (app Fichiers) au lieu d'ouvrir Calendrier. L'application ouvre donc plutôt une URL `data:text/calendar` : Safari reconnaît le type « calendrier » et affiche l'aperçu de l'événement avec **Ajouter au calendrier**.
+- **iPhone / iPad (Safari)** : Safari ignore les téléchargements déclenchés automatiquement par le code (constaté : rien ne se passe). L'application ouvre donc une petite fenêtre avec de vrais liens, touchés par l'utilisateur :
+  1. **Ajouter au Calendrier** : URL `data:text/calendar`, que Safari devrait reconnaître comme une invitation et afficher avec **Ajouter** ;
+  2. **Essayer autrement** : le même événement servi par une URL *blob* de type `text/calendar` ;
+  3. **Télécharger le fichier .ics** : le fichier arrive dans Fichiers, d'où on peut l'ajouter en le touchant.
 
 Limites connues :
 - Cela fonctionne dans **Safari**. Dans un navigateur intégré à une autre app (lien ouvert depuis Messages, Gmail, etc.), et parfois dans Chrome pour iOS, l'ouverture peut échouer : ouvrez l'application dans Safari.

@@ -298,6 +298,14 @@ dialog h2 { margin: 0; font-size: 1.15rem; }
 .spacer { flex: 1; }
 
 /* ---------- Message temporaire ---------- */
+/* Boîte « Ajouter à l'agenda » */
+.btn.big {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 48px; font-size: 1rem; text-decoration: none; text-align: center; color: var(--text);
+}
+.btn.primary.big { color: var(--bg); font-weight: 600; }
+.ics-summary { margin: 0; white-space: pre-line; }
+
 .toast {
   position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom));
   transform: translateX(-50%) translateY(20px);
