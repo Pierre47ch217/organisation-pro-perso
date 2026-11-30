@@ -273,6 +273,13 @@ dialog h2 { margin: 0; font-size: 1.15rem; }
   border-radius: 8px; padding: 8px 10px; width: 100%;
   font-size: 16px; /* évite le zoom automatique sur iPhone */
 }
+/* Safari iOS : les champs date / heure gardent sinon une largeur minimale
+   qui déborde de la colonne, et centrent leur valeur */
+.field input[type=date], .field input[type=time] {
+  -webkit-appearance: none; appearance: none;
+  min-width: 0; max-width: 100%; display: block; min-height: 42px; text-align: left;
+}
+.field input::-webkit-date-and-time-value { text-align: left; }
 .field input:disabled { opacity: .5; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .check { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
